@@ -1,0 +1,9 @@
+/.private/
+/inventory.json
+__pycache__/
+*.tar.gz
+*.tar.gz.part
+*.db
+*.db-*
+*.pem
+*.key

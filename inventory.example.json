@@ -1,0 +1,5 @@
+{
+  "acme_email": "",
+  "ru": {"host": "176.12.69.221", "ssh_port": 22, "domain": "ru.lxstvanteezy.ru", "panel_port": 58291},
+  "de": {"host": "13.143.130.145", "ssh_port": 22422, "domain": "chat.lxstvanteezy.ru", "panel_port": 58292}
+}
