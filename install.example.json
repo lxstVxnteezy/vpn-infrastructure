@@ -1,0 +1,5 @@
+{
+  "acme_email": "you@example.net",
+  "ru": {"host": "192.0.2.10", "ssh_port": 22, "domain": "ru.example.net"},
+  "de": {"host": "192.0.2.20", "ssh_port": 22, "domain": "chat.example.net"}
+}

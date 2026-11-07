@@ -63,8 +63,12 @@ def restore(inventory, role, archive, fresh):
 
 
 def menu(inventory):
-    print("1  Status (RU and DE)\n2  Backup (DE then RU)\n3  Restore from backup")
+    print("1  Status (RU and DE)\n2  Backup (DE then RU)\n3  Restore from backup\n4  Install NEW cascade (wizard)")
     choice = input("> ").strip()
+    if choice == "4":
+        from bootstrap import install, wizard
+        install(wizard(), apply=True)
+        return
     if choice == "1":
         for role in ("de", "ru"):
             remote(inventory[role], role, "status")

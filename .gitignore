@@ -1,5 +1,7 @@
 /.private/
 /inventory.json
+/install.json
+/install.tmp
 __pycache__/
 *.tar.gz
 *.tar.gz.part
