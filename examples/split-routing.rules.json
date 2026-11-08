@@ -1,0 +1,30 @@
+{
+  "domainStrategy": "AsIs",
+  "rules": [
+    {
+      "type": "field",
+      "inboundTag": ["CHANGE_ME_INBOUND_TAG"],
+      "domain": [
+        "regexp:.*\\.ru$",
+        "regexp:.*\\.su$",
+        "regexp:.*\\.xn--p1ai$",
+        "domain:yandex.net",
+        "domain:yandex.com",
+        "domain:vk.com",
+        "domain:userapi.com"
+      ],
+      "outboundTag": "direct"
+    },
+    {
+      "type": "field",
+      "inboundTag": ["CHANGE_ME_INBOUND_TAG"],
+      "ip": ["geoip:ru"],
+      "outboundTag": "direct"
+    },
+    {
+      "type": "field",
+      "inboundTag": ["CHANGE_ME_INBOUND_TAG"],
+      "outboundTag": "to-de-xhttp"
+    }
+  ]
+}
