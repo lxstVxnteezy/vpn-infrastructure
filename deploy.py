@@ -1,6 +1,7 @@
 """Operator console for VPN backups and restores. Requires Python and OpenSSH."""
 
 import argparse
+import base64
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -8,6 +9,7 @@ import re
 import shlex
 import subprocess
 import sys
+import zlib
 
 from remote import ROLES, load_archive
 
@@ -29,10 +31,21 @@ def ssh_args(node):
     ]
 
 
+def python_command(code, *args):
+    """Build a remote ``python3 -c`` command that carries ``code`` as compressed base64.
+
+    Git for Windows' MSYS ssh.exe mangles long arguments full of quotes, which breaks a
+    shell-quoted script. Base64 has no quotes or spaces, so any ssh client passes it intact.
+    """
+    blob = base64.b64encode(zlib.compress(code.encode("utf-8"), 9)).decode("ascii")
+    loader = "import base64,sys,zlib;exec(zlib.decompress(base64.b64decode(sys.argv.pop(1))))"
+    return shlex.join(["python3", "-c", loader, blob, *args])
+
+
 def remote(node, role, action, *, source=None, output=None, email="", de_host=""):
     # The program arrives as a shell argument. Stdin remains available for a binary archive.
     script = (ROOT / "remote.py").read_text(encoding="utf-8")
-    command = shlex.join(["python3", "-c", script, action, role, node["domain"], email, de_host])
+    command = python_command(script, action, role, node["domain"], email, de_host)
     return subprocess.run(
         ssh_args(node) + [command], stdin=source, stdout=output, check=True
     )

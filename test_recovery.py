@@ -2,12 +2,16 @@
 
 import io
 import json
+import shlex
+import subprocess
+import sys
 from pathlib import Path
 import sqlite3
 import tarfile
 import tempfile
 import unittest
 
+import deploy
 import remote
 
 
@@ -61,6 +65,23 @@ class RecoveryTests(unittest.TestCase):
             outbounds = json.loads(values["xrayTemplateConfig"])["outbounds"]
             self.assertEqual(outbounds[0], {"tag": "direct"})
             self.assertEqual(outbounds[1]["settings"], {"address": "192.0.2.20", "port": 58443})
+
+
+class RemoteCommandTests(unittest.TestCase):
+    def test_python_command_survives_quotes_and_arguments(self):
+        code = "import sys\nprint(repr(sys.argv[1:]))  # it's \"quoted\" \\ text\n" * 50
+        command = deploy.python_command(code, "status", "ru", "it's a \"domain\"", "")
+        argv = shlex.split(command)
+        self.assertEqual(argv[0], "python3")
+        self.assertNotIn("'", argv[3])  # base64 payload: nothing for a shell or ssh to mangle
+        self.assertNotIn('"', argv[3])
+        output = subprocess.run([sys.executable] + argv[1:], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(output.splitlines()[0], repr(["status", "ru", "it's a \"domain\"", ""]))
+        self.assertEqual(len(output.splitlines()), 50)
+
+    def test_remote_py_command_fits_windows_limit(self):
+        command = deploy.python_command((deploy.ROOT / "remote.py").read_text(encoding="utf-8"), "status", "de", "x", "", "")
+        self.assertLess(len(command), 16000)
 
 
 if __name__ == "__main__":

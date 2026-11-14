@@ -7,12 +7,11 @@ import os
 from pathlib import Path
 import re
 import secrets
-import shlex
 import socket
 import subprocess
 import sys
 
-from deploy import ROOT, PRIVATE, ssh_args
+from deploy import ROOT, PRIVATE, python_command, ssh_args
 
 
 def validate(config):
@@ -64,7 +63,7 @@ def invoke(config, state, role, action, relay=None):
             "exec(e['installer'])\n")
     payload = {"config": config, "id": state["id"], "credentials": state[role],
                "role": role, "action": action, "relay": relay}
-    result = subprocess.run(ssh_args(config[role]) + [shlex.join(["python3", "-c", code])],
+    result = subprocess.run(ssh_args(config[role]) + [python_command(code)],
                             input=json.dumps({"helper": helper, "installer": installer, "payload": payload}),
                             text=True, stdout=subprocess.PIPE)
     if result.returncode:
