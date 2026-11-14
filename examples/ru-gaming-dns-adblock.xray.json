@@ -1,0 +1,69 @@
+{
+  "dns": {
+    "tag": "dns-yandex",
+    "queryStrategy": "UseIPv4",
+    "servers": [
+      "77.88.8.8",
+      "77.88.8.1"
+    ]
+  },
+  "outbounds_add": [
+    {
+      "tag": "blocked",
+      "protocol": "blackhole",
+      "settings": {}
+    }
+  ],
+  "outbound_direct_replace": {
+    "tag": "direct",
+    "protocol": "freedom",
+    "settings": {},
+    "streamSettings": {
+      "sockopt": {
+        "domainStrategy": "UseIPv4"
+      }
+    }
+  },
+  "rules_after_api": [
+    {
+      "type": "field",
+      "inboundTag": ["dns-yandex"],
+      "outboundTag": "direct"
+    },
+    {
+      "type": "field",
+      "inboundTag": ["in-56079-tcp", "in-56080-tcp"],
+      "domain": ["geosite:category-ads-all"],
+      "outboundTag": "blocked"
+    },
+    {
+      "type": "field",
+      "inboundTag": ["in-56079-tcp", "in-56080-tcp"],
+      "ip": [
+        "45.121.184.0/22",
+        "89.222.108.0/24",
+        "89.222.117.0/24",
+        "103.10.124.0/23",
+        "103.28.54.0/23",
+        "146.66.152.0/21",
+        "152.233.52.0/24",
+        "155.133.224.0/19",
+        "162.254.192.0/21",
+        "185.25.180.0/22",
+        "205.196.6.0/24",
+        "212.102.63.0/24"
+      ],
+      "outboundTag": "direct"
+    },
+    {
+      "type": "field",
+      "inboundTag": ["in-56079-tcp", "in-56080-tcp"],
+      "domain": [
+        "domain:steamcontent.com",
+        "domain:steamserver.net",
+        "domain:steampipe.akamaized.net"
+      ],
+      "outboundTag": "direct"
+    }
+  ]
+}
